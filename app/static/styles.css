@@ -141,56 +141,125 @@ select, textarea {
 .auth-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(320px, 1fr) minmax(420px, 560px);
+  place-items: center;
+  padding: 32px 16px;
+  background: #eaf0f7;
+}
+.auth-card {
+  width: min(420px, calc(100vw - 32px));
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #dfe5ec;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(25, 52, 84, .12);
+}
+.auth-card-header {
+  height: 82px;
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  color: #fff;
+  background: #006130;
+}
+.auth-header-logo {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border: 3px solid #fff;
+  border-radius: 50%;
   background: #fff;
 }
-.auth-story {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: 100vh;
-  padding: 56px;
-  overflow: hidden;
-  color: #fff;
-  background:
-    linear-gradient(145deg, rgba(0,97,48,.92), rgba(16,35,24,.96)),
-    linear-gradient(135deg, #006130, #102318);
+.auth-header-title { min-width: 0; text-align: center; line-height: 1.15; }
+.auth-header-title strong { display: block; font-size: 12px; letter-spacing: 0; }
+.auth-header-title span { display: block; margin-top: 4px; font-size: 7px; }
+.auth-header-mark {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #fff;
 }
-.auth-story::before {
+.auth-header-mark span {
+  width: 34px;
+  height: 34px;
+  position: relative;
+  border: 3px solid #47a95a;
+  border-radius: 50%;
+  background: #1a69a7;
+}
+.auth-header-mark span::after {
   content: "";
   position: absolute;
-  width: 420px; height: 420px;
-  right: -180px; top: -180px;
-  border: 1px solid rgba(255,255,255,.13);
-  border-radius: 50%;
-  box-shadow: 0 0 0 80px rgba(255,255,255,.025), 0 0 0 160px rgba(255,255,255,.018);
+  width: 13px;
+  height: 13px;
+  left: 8px;
+  top: 7px;
+  border: 3px solid #fff;
+  border-top: 0;
+  border-left: 0;
+  transform: rotate(45deg);
 }
-.auth-story-content { position: relative; max-width: 520px; }
-.auth-story-logo { width: 72px; height: 72px; margin-bottom: 30px; object-fit: contain; }
-.auth-story h2 { margin: 0 0 14px; font-size: clamp(36px, 5vw, 64px); line-height: 1; letter-spacing: -.05em; }
-.auth-story p { max-width: 440px; margin: 0; color: #dbe8df; font-size: 16px; line-height: 1.7; }
-.auth-form-side { display: grid; place-items: center; padding: 32px; background: #fff; }
-.auth-card { width: min(100%, 430px); }
-.auth-card h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -.03em; }
-.auth-card > p { margin: 0 0 28px; color: #66736b; }
-.auth-card input {
+.auth-card-body { padding: 22px 38px 20px; }
+.auth-card h1 { margin: 0; text-align: center; color: #1d2d45; font-size: 23px; line-height: 1.2; }
+.auth-subtitle { margin: 7px 0 22px; text-align: center; color: #8b96a5; font-size: 10px; }
+.auth-flashes { margin: -8px 0 14px; }
+.auth-form { display: flex; flex-direction: column; }
+.auth-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.auth-field label { color: #536175; font-size: 11px; font-weight: 600; }
+.auth-card input[type="text"],
+.auth-card input[type="password"] {
   width: 100%;
-  min-height: 48px;
-  border: 1px solid #dfe7e1 !important;
-  border-radius: 8px !important;
+  height: 38px;
+  border: 1px solid #dfe3e8 !important;
+  border-radius: 3px !important;
   background: #fff !important;
-  color: #16221b !important;
-  padding: 11px 13px;
+  color: #273448 !important;
+  padding: 8px 10px;
+  font-size: 11px;
+  box-shadow: none;
 }
-.auth-card input:focus { border-color: #006130 !important; outline: 3px solid rgba(0,97,48,.12) !important; }
-.auth-card button[type="submit"], .auth-card .auth-submit {
-  min-height: 48px;
+.auth-card input::placeholder { color: #aab2bd; }
+.auth-card input[type="text"]:focus,
+.auth-card input[type="password"]:focus { border-color: #174995 !important; outline: 2px solid rgba(23,73,149,.10) !important; }
+.password-wrap { position: relative; display: flex; align-items: center; }
+.password-wrap input { padding-right: 38px !important; }
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
   border: 0;
-  border-radius: 8px;
-  background: #006130 !important;
-  color: #fff !important;
-  font-weight: 750;
+  background: transparent;
+  color: #a4adba;
 }
+.password-toggle .material-symbols-outlined { font-size: 17px; }
+.auth-options { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 16px; }
+.remember-option { display: flex; align-items: center; gap: 5px; color: #667287; font-size: 10px; }
+.remember-option input { width: 10px; height: 10px; margin: 0; accent-color: #174995; }
+.auth-options a { color: #174995; font-size: 10px; font-weight: 600; text-decoration: none; }
+.auth-card button.auth-submit,
+.auth-card .auth-submit {
+  width: 100%;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 3px;
+  background: #174995 !important;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+.submit-arrow { font-size: 16px; line-height: 1; }
+.auth-card-footer { height: 32px; display: grid; place-items: center; border-top: 1px solid #edf0f3; color: #8e99a8; font-size: 8px; }
 
 @media (max-width: 980px) {
   .app-sidebar { width: 72px; }
@@ -224,6 +293,12 @@ select, textarea {
   .user-chip { width: 38px; height: 38px; padding: 3px; border: 0; }
   .user-chip > span:last-child { display: none; }
   .auth-form-side { padding: 18px; }
+  .auth-page { padding: 12px; }
+  .auth-card { width: min(420px, 100%); }
+  .auth-card-header { grid-template-columns: 52px 1fr 52px; padding-inline: 12px; }
+  .auth-header-logo { width: 52px; height: 52px; }
+  .auth-header-mark { width: 42px; height: 42px; justify-self: end; }
+  .auth-card-body { padding: 20px 24px 18px; }
 }
 
 /* ===== 2026 Enterprise UI — Procurement Dashboard Refactor ===== */
