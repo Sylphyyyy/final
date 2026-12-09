@@ -16,67 +16,68 @@
 </head>
 <body>
   <main class="auth-page">
-    <section class="auth-story" aria-label="System overview">
-      <div class="auth-story-content">
-        <img class="auth-story-logo" alt="ARVEE AYSCEE Enterprises logo" src="{{ url_for('static', filename='Logo.png') }}">
-        <h2>Procurement, clearly managed.</h2>
-        <p>Track bid requirements, manage inventory, and keep procurement records organized in one secure workspace.</p>
-      </div>
-    </section>
-    <section class="auth-form-side">
-      <div class="auth-card">
-        <h1>Welcome back</h1>
-        <p>Sign in to manage procurement and inventory.</p>
+    <section class="auth-card" aria-label="Login">
+      <header class="auth-card-header">
+        <img class="auth-header-logo" alt="ARVEE AYSCEE Enterprises logo" src="{{ url_for('static', filename='Logo.png') }}">
+        <div class="auth-header-title">
+          <strong>BAYANI ONESTS</strong>
+          <span>Inventory Management Information System</span>
+        </div>
+        <div class="auth-header-mark" aria-hidden="true"><span></span></div>
+      </header>
+
+      <div class="auth-card-body">
+        <h1>Log In</h1>
+        <p class="auth-subtitle">Please enter your credentials to access the system</p>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
-            <div class="mb-4 flex flex-col gap-2">
+            <div class="auth-flashes">
               {% for category, message in messages %}
-                <div class="p-3 rounded text-sm {% if category == 'error' or category == 'danger' %}bg-error-container text-on-error-container{% else %}bg-surface-container text-on-surface{% endif %}">
-                  {{ message }}
-                </div>
+                <div class="p-3 rounded text-sm {% if category == 'error' or category == 'danger' %}bg-error-container text-on-error-container{% else %}bg-surface-container text-on-surface{% endif %}">{{ message }}</div>
               {% endfor %}
             </div>
           {% endif %}
         {% endwith %}
 
-        <form method="POST" action="" class="flex flex-col gap-5">
-          <div class="flex flex-col gap-2">
-            <label class="text-sm font-semibold" for="username">Username</label>
-            <input autocomplete="username" id="username" name="username" placeholder="Enter your username" required autofocus type="text">
+        <form method="POST" action="" class="auth-form">
+          <div class="auth-field">
+            <label for="username">Email or Username</label>
+            <input autocomplete="username" id="username" name="username" placeholder="Enter your email or username" required autofocus type="text">
           </div>
-          <div class="flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <label class="text-sm font-semibold" for="password">Password</label>
-              <a class="text-sm font-semibold text-green-700 hover:underline" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
-            </div>
-            <div class="relative flex items-center">
+          <div class="auth-field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
               <input autocomplete="current-password" id="password" name="password" placeholder="Enter your password" required type="password">
-              <button aria-label="Toggle password visibility" class="absolute right-3 flex items-center justify-center text-slate-500" id="pwd-toggle" type="button">
+              <button aria-label="Toggle password visibility" class="password-toggle" id="pwd-toggle" type="button">
                 <span class="material-symbols-outlined" id="pwd-icon">visibility</span>
               </button>
             </div>
           </div>
-          <button class="auth-submit mt-1" type="submit">Sign in</button>
+          <div class="auth-options">
+            <label class="remember-option"><input type="checkbox"><span>Remember me</span></label>
+            <a href="{{ url_for('auth.forgot_password') }}">Forgot Password?</a>
+          </div>
+          <button class="auth-submit" type="submit"><span>Sign In</span><span class="submit-arrow" aria-hidden="true">→</span></button>
         </form>
       </div>
+      <footer class="auth-card-footer">© 2025 Bayani Onests - Information Systems</footer>
     </section>
   </main>
 
-    <script>
-      (function() {
-        const pwdInput = document.getElementById('password');
-        const toggleBtn = document.getElementById('pwd-toggle');
-        const toggleIcon = document.getElementById('pwd-icon');
-
-        if (toggleBtn && pwdInput && toggleIcon) {
-          toggleBtn.addEventListener('click', function() {
-            const isPassword = pwdInput.getAttribute('type') === 'password';
-            pwdInput.setAttribute('type', isPassword ? 'text' : 'password');
-            toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
-          });
-        }
-      })();
-    </script>
+  <script>
+    (function() {
+      const pwdInput = document.getElementById('password');
+      const toggleBtn = document.getElementById('pwd-toggle');
+      const toggleIcon = document.getElementById('pwd-icon');
+      if (toggleBtn && pwdInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function() {
+          const isPassword = pwdInput.getAttribute('type') === 'password';
+          pwdInput.setAttribute('type', isPassword ? 'text' : 'password');
+          toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
