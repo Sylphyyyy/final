@@ -143,69 +143,34 @@ select, textarea {
   display: grid;
   place-items: center;
   padding: 32px 16px;
-  background: #eaf0f7;
+  background: #f3f6f4;
 }
 .auth-card {
   width: min(420px, calc(100vw - 32px));
   overflow: hidden;
   background: #fff;
-  border: 1px solid #dfe5ec;
-  border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(25, 52, 84, .12);
+  border: 1px solid #dfe7e1;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(22, 34, 27, .08);
 }
 .auth-card-header {
   height: 82px;
   display: grid;
-  grid-template-columns: 58px 1fr 58px;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  color: #fff;
-  background: #006130;
+  place-items: center;
+  padding: 12px;
+  background: linear-gradient(135deg, #0c2e22, #064e3b);
 }
 .auth-header-logo {
   width: 58px;
   height: 58px;
-  object-fit: cover;
+  object-fit: contain;
   border: 3px solid #fff;
   border-radius: 50%;
   background: #fff;
-}
-.auth-header-title { min-width: 0; text-align: center; line-height: 1.15; }
-.auth-header-title strong { display: block; font-size: 12px; letter-spacing: 0; }
-.auth-header-title span { display: block; margin-top: 4px; font-size: 7px; }
-.auth-header-mark {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #fff;
-}
-.auth-header-mark span {
-  width: 34px;
-  height: 34px;
-  position: relative;
-  border: 3px solid #47a95a;
-  border-radius: 50%;
-  background: #1a69a7;
-}
-.auth-header-mark span::after {
-  content: "";
-  position: absolute;
-  width: 13px;
-  height: 13px;
-  left: 8px;
-  top: 7px;
-  border: 3px solid #fff;
-  border-top: 0;
-  border-left: 0;
-  transform: rotate(45deg);
 }
 .auth-card-body { padding: 22px 38px 20px; }
-.auth-card h1 { margin: 0; text-align: center; color: #1d2d45; font-size: 23px; line-height: 1.2; }
-.auth-subtitle { margin: 7px 0 22px; text-align: center; color: #8b96a5; font-size: 10px; }
+.auth-card h1 { margin: 0; text-align: center; color: #0c2e22; font-size: 23px; line-height: 1.2; }
+.auth-subtitle { margin: 7px 0 22px; text-align: center; color: #64748b; font-size: 10px; }
 .auth-flashes { margin: -8px 0 14px; }
 .auth-form { display: flex; flex-direction: column; }
 .auth-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
@@ -224,7 +189,7 @@ select, textarea {
 }
 .auth-card input::placeholder { color: #aab2bd; }
 .auth-card input[type="text"]:focus,
-.auth-card input[type="password"]:focus { border-color: #174995 !important; outline: 2px solid rgba(23,73,149,.10) !important; }
+.auth-card input[type="password"]:focus { border-color: #006130 !important; outline: 2px solid rgba(0,97,48,.12) !important; }
 .password-wrap { position: relative; display: flex; align-items: center; }
 .password-wrap input { padding-right: 38px !important; }
 .password-toggle {
@@ -241,8 +206,8 @@ select, textarea {
 .password-toggle .material-symbols-outlined { font-size: 17px; }
 .auth-options { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 16px; }
 .remember-option { display: flex; align-items: center; gap: 5px; color: #667287; font-size: 10px; }
-.remember-option input { width: 10px; height: 10px; margin: 0; accent-color: #174995; }
-.auth-options a { color: #174995; font-size: 10px; font-weight: 600; text-decoration: none; }
+.remember-option input { width: 10px; height: 10px; margin: 0; accent-color: #006130; }
+.auth-options a { color: #006130; font-size: 10px; font-weight: 600; text-decoration: none; }
 .auth-card button.auth-submit,
 .auth-card .auth-submit {
   width: 100%;
@@ -252,8 +217,8 @@ select, textarea {
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 3px;
-  background: #174995 !important;
+  border-radius: 6px;
+  background: #006130 !important;
   color: #fff !important;
   font-size: 12px;
   font-weight: 700;
@@ -295,9 +260,8 @@ select, textarea {
   .auth-form-side { padding: 18px; }
   .auth-page { padding: 12px; }
   .auth-card { width: min(420px, 100%); }
-  .auth-card-header { grid-template-columns: 52px 1fr 52px; padding-inline: 12px; }
-  .auth-header-logo { width: 52px; height: 52px; }
-  .auth-header-mark { width: 42px; height: 42px; justify-self: end; }
+  .auth-card-header { height: 82px; }
+  .auth-header-logo { width: 58px; height: 58px; }
   .auth-card-body { padding: 20px 24px 18px; }
 }
 
@@ -545,4 +509,4 @@ select, textarea {
   opacity: 0.7;
   display: block;
   margin-top: 1px;
-}
+              }
