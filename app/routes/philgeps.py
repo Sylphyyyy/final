@@ -25,6 +25,51 @@ def require_login():
         return redirect(url_for('auth.login'))
 
 
+def fetch_philgeps_category_fallback(keyword=""):
+    fallback_url = "https://notices.philgeps.gov.ph/GEPSNONPILOT/Tender/SplashOpenOpportunitiesUI.aspx?ClickFrom=OpenOpp&menuIndex=3"
+    try:
+        fallback_session = requests.Session()
+        fallback_session.headers.update(HEADERS)
+        response = fallback_session.get(fallback_url, timeout=20, verify=False, allow_redirects=True)
+        if response.status_code != 200:
+            return []
+
+        soup = BeautifulSoup(response.text, 'html.parser')
+        category_table = soup.find('table', id='dgSearchCatResult')
+        if not category_table:
+            return []
+
+        keyword_parts = [part.lower() for part in re.findall(r'[a-z0-9]+', keyword.lower())]
+        results = []
+        for row in category_table.find_all('tr', class_=lambda value: value and any(cls in value for cls in ('GridItem', 'GridAltItem'))):
+            cols = row.find_all('td')
+            if len(cols) < 3:
+                continue
+
+            category = cols[1].get_text(' ', strip=True)
+            count = cols[2].get_text(' ', strip=True)
+            if keyword_parts and not all(part in category.lower() for part in keyword_parts):
+                continue
+
+            count_number = re.search(r'\d+', count)
+            if count_number:
+                count_value = int(count_number.group())
+                count_label = f"{count_value} open opportunity" if count_value == 1 else f"{count_value} open opportunities"
+            else:
+                count_label = "Open opportunities"
+
+            results.append({
+                'procuring_entity': 'PhilGEPS Open Opportunities',
+                'title': f"{category} ({count_label})",
+                'pre_bid_date': 'View category',
+                'url': fallback_url,
+            })
+        return results
+    except requests.RequestException as exc:
+        print(f"[ERROR] PhilGEPS category fallback failed: {exc}")
+        return []
+
+
 def fetch_philgeps_aspnet_handshake(keyword=""):
     results = []
     keyword = keyword.strip()
@@ -47,7 +92,7 @@ def fetch_philgeps_aspnet_handshake(keyword=""):
                 location = urllib.parse.urljoin(direct_search_url, location)
             if 'ErrorPage/ErrorPage.aspx' in location:
                 print('[ERROR] PhilGEPS returned its portal error page.')
-                return results
+                return fetch_philgeps_category_fallback(keyword)
             init_resp = session_http.get(location, timeout=20, verify=False, allow_redirects=False)
         if init_resp.status_code != 200:
             return results
@@ -79,7 +124,7 @@ def fetch_philgeps_aspnet_handshake(keyword=""):
                 location = urllib.parse.urljoin(direct_search_url, location)
             if 'ErrorPage/ErrorPage.aspx' in location:
                 print('[ERROR] PhilGEPS returned its portal error page after search.')
-                return results
+                return fetch_philgeps_category_fallback(keyword)
             search_resp = session_http.get(location, timeout=20, verify=False, allow_redirects=False)
         if search_resp.status_code != 200:
             return results
@@ -153,8 +198,8 @@ def search():
     if keyword:
         opportunities = fetch_philgeps_aspnet_handshake(keyword)
         if opportunities:
-            flash(f"Loaded {len(opportunities)} live procurement notices for '{keyword}'.", "success")
+            flash(f"Loaded {len(opportunities)} PhilGEPS opportunity records for '{keyword}'.", "success")
         else:
-            flash(f"No live records found for '{keyword}'.", "warning")
+            flash(f"PhilGEPS returned no opportunity matches for '{keyword}'. Try again later or use the Open Opportunities portal.", "warning")
 
     return render_template('philgeps/search.html', opportunities=opportunities, keyword=keyword)
