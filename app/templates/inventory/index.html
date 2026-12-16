@@ -289,7 +289,7 @@
   </form>
 </dialog>
 
-<div class="flex items-center justify-between border-b-2 border-surface-container-high pt-space-sm">
+<div class="flex flex-col gap-3 border-b-2 border-surface-container-high pt-space-sm sm:flex-row sm:items-center sm:justify-between">
   <div class="flex items-center gap-space-lg">
     <a href="{{ url_for('inventory.index', tab='active') }}" class="relative pb-3 flex items-center gap-2 font-headline-sm text-headline-sm transition-colors {% if current_tab == 'active' %}font-bold text-primary{% else %}font-semibold text-tertiary hover:text-on-surface{% endif %}">
       <span>For Deliveries</span>
@@ -301,9 +301,15 @@
       <span class="absolute bottom-[-2px] left-0 w-full h-[3px] rounded-t {% if current_tab == 'archive' %}bg-primary{% else %}hidden{% endif %}"></span>
     </a>
   </div>
-  <div class="hidden lg:flex items-center gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
-    <span class="material-symbols-outlined text-[16px] text-tertiary">sort</span>
-    <span class="ml-space-xs">Sorted by: <strong>Upcoming Pre-Bid Opening</strong></span>
+  <div class="flex items-center gap-space-sm">
+    <button type="button" onclick="openProcurementModal()" class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 font-label-md text-label-md text-on-primary shadow-sm transition-colors hover:bg-primary-container">
+      <span class="material-symbols-outlined text-[18px]">add</span>
+      <span>Add Bid Request</span>
+    </button>
+    <div class="hidden lg:flex items-center gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
+      <span class="material-symbols-outlined text-[16px] text-tertiary">sort</span>
+      <span class="ml-space-xs">Sorted by: <strong>Upcoming Pre-Bid Opening</strong></span>
+    </div>
   </div>
 </div>
 
@@ -392,7 +398,7 @@
       <div class="bg-inverse-surface text-inverse-on-surface px-space-lg py-space-md flex items-center justify-between">
         <h5 class="font-headline-md text-headline-md font-bold flex items-center gap-2">
           <span class="material-symbols-outlined text-primary-fixed">create_new_folder</span>
-          <span>Create Procurement Folder</span>
+          <span>Add Bid Request</span>
         </h5>
         <button type="button" onclick="closeProcurementModal()" class="text-inverse-on-surface hover:text-error-container transition-colors">
           <span class="material-symbols-outlined text-[24px]">close</span>
@@ -430,7 +436,7 @@
       </div>
       <div class="bg-surface-container-low px-space-lg py-space-md border-t border-surface-container-high flex justify-end gap-space-sm">
         <button type="button" onclick="closeProcurementModal()" class="px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface hover:bg-surface-container-high transition-colors">Cancel</button>
-        <button type="submit" class="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md shadow-sm transition-all">Create Folder</button>
+        <button type="submit" class="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md shadow-sm transition-all">Add Bid Request</button>
       </div>
     </form>
   </div>
@@ -444,6 +450,14 @@
   function closeProcurementModal() {
     document.getElementById('addProcurementModal').classList.add('hidden');
   }
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') closeProcurementModal();
+  });
+
+  document.getElementById('addProcurementModal').addEventListener('click', function(event) {
+    if (event.target === this) closeProcurementModal();
+  });
 
   document.addEventListener('DOMContentLoaded', function() {
     const abcInput = document.querySelector('input[name="abc"]');

@@ -369,12 +369,16 @@ def send_to_inventory():
 @inventory_bp.route('/add_procurement', methods=['GET', 'POST'])
 def add_procurement():
     if request.method == 'POST':
-        title = request.form.get('title')
-        abc = request.form.get('abc')
-        pre_bid_date = request.form.get('pre_bid_date')
-        place_of_bidding = request.form.get('place_of_bidding')
-        municipality = request.form.get('municipality')
-        agency = request.form.get('agency')
+        title = request.form.get('title', '').strip()
+        abc = request.form.get('abc', '').strip() or None
+        pre_bid_date = request.form.get('pre_bid_date', '').strip() or None
+        place_of_bidding = request.form.get('place_of_bidding', '').strip() or None
+        municipality = request.form.get('municipality', '').strip() or None
+        agency = request.form.get('agency', '').strip() or None
+
+        if not title:
+            flash('Bid request title is required.', 'danger')
+            return redirect(url_for('inventory.index'))
 
         new_proc = Procurement(
             title=title, abc=abc, pre_bid_date=pre_bid_date,
