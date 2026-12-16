@@ -36,7 +36,19 @@ def fetch_philgeps_aspnet_handshake(keyword=""):
     direct_search_url = "https://notices.philgeps.gov.ph/GEPSNONPILOT/Tender/SplashOpportunitiesSearchUI.aspx?menuIndex=3"
 
     try:
-        init_resp = session_http.get(direct_search_url, timeout=20, verify=False)
+        init_resp = session_http.get(direct_search_url, timeout=20, verify=False, allow_redirects=False)
+        for _ in range(5):
+            if init_resp.status_code not in (301, 302, 303, 307, 308):
+                break
+            location = init_resp.headers.get('Location', '')
+            if not location:
+                break
+            if location.startswith('/'):
+                location = urllib.parse.urljoin(direct_search_url, location)
+            if 'ErrorPage/ErrorPage.aspx' in location:
+                print('[ERROR] PhilGEPS returned its portal error page.')
+                return results
+            init_resp = session_http.get(location, timeout=20, verify=False, allow_redirects=False)
         if init_resp.status_code != 200:
             return results
 
@@ -56,7 +68,19 @@ def fetch_philgeps_aspnet_handshake(keyword=""):
         payload['btnSearch'] = 'Search'
         payload['txtHidden'] = 'False'
 
-        search_resp = session_http.post(direct_search_url, data=payload, timeout=20, verify=False)
+        search_resp = session_http.post(direct_search_url, data=payload, timeout=20, verify=False, allow_redirects=False)
+        for _ in range(5):
+            if search_resp.status_code not in (301, 302, 303, 307, 308):
+                break
+            location = search_resp.headers.get('Location', '')
+            if not location:
+                break
+            if location.startswith('/'):
+                location = urllib.parse.urljoin(direct_search_url, location)
+            if 'ErrorPage/ErrorPage.aspx' in location:
+                print('[ERROR] PhilGEPS returned its portal error page after search.')
+                return results
+            search_resp = session_http.get(location, timeout=20, verify=False, allow_redirects=False)
         if search_resp.status_code != 200:
             return results
 
