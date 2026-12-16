@@ -1,6 +1,6 @@
 import json
 from datetime import date, timedelta
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
 from app.models import Procurement, Item, AvailableStock, User
 from app import db
 
@@ -522,9 +522,17 @@ def update_status(procurement_id, status):
 @inventory_bp.route('/delete_procurement/<int:procurement_id>', methods=['POST'])
 def delete_procurement(procurement_id):
     procurement = Procurement.query.get_or_404(procurement_id)
-    for item in procurement.items:
-        item.procurement_id = None
-    db.session.delete(procurement)
-    db.session.commit()
-    flash("Procurement folder deleted. Items kept as excess stock.", "info")
+
+    try:
+        for item in list(procurement.items):
+            db.session.delete(item)
+        db.session.delete(procurement)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.exception("Unable to permanently delete procurement %s", procurement_id)
+        flash("The procurement could not be deleted. Please try again.", "danger")
+        return redirect(url_for('inventory.index', tab='archive'))
+
+    flash("Procurement folder and its line items deleted permanently.", "info")
     return redirect(url_for('inventory.index', tab='archive'))
