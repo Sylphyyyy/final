@@ -38,12 +38,12 @@ def _send_password_reset_email(recipient, verification_code):
     )
 
     if config['MAIL_PORT'] == 465:
-        with smtplib.SMTP_SSL(config['MAIL_SERVER'], config['MAIL_PORT'], timeout=10) as smtp:
+        with smtplib.SMTP_SSL(config['MAIL_SERVER'], config['MAIL_PORT'], timeout=20) as smtp:
             if config['MAIL_USERNAME']:
                 smtp.login(config['MAIL_USERNAME'], config['MAIL_PASSWORD'])
             smtp.send_message(message)
     else:
-        with smtplib.SMTP(config['MAIL_SERVER'], config['MAIL_PORT'], timeout=10) as smtp:
+        with smtplib.SMTP(config['MAIL_SERVER'], config['MAIL_PORT'], timeout=20) as smtp:
             smtp.starttls()
             if config['MAIL_USERNAME']:
                 smtp.login(config['MAIL_USERNAME'], config['MAIL_PASSWORD'])
@@ -73,6 +73,17 @@ def forgot_password():
     if request.method == 'POST':
         email = request.form.get('email', '').strip().lower()
         users = User.query.filter(db.func.lower(User.email) == email).limit(2).all()
+        if not users:
+            configured_admin_email = (current_app.config.get('ADMIN_EMAIL') or '').strip().lower()
+            configured_sender_email = (current_app.config.get('MAIL_USERNAME') or '').strip().lower()
+            if email and email in {configured_admin_email, configured_sender_email}:
+                admin_users = User.query.filter_by(username='admin').limit(2).all()
+                if len(admin_users) == 1:
+                    admin_user = admin_users[0]
+                    admin_user.email = email
+                    db.session.commit()
+                    users = [admin_user]
+
         if len(users) == 1:
             user = users[0]
             now = int(time.time())
@@ -89,8 +100,14 @@ def forgot_password():
 
                 try:
                     sent = _send_password_reset_email(user.email, verification_code)
-                except (OSError, smtplib.SMTPException, RuntimeError):
-                    current_app.logger.exception('Unable to send password reset code.')
+                except (OSError, smtplib.SMTPException, RuntimeError) as exc:
+                    current_app.logger.exception(
+                        'Unable to send password reset code to %s; server=%s port=%s username_configured=%s',
+                        user.email,
+                        current_app.config.get('MAIL_SERVER'),
+                        current_app.config.get('MAIL_PORT'),
+                        bool(current_app.config.get('MAIL_USERNAME')),
+                    )
                     sent = False
                 if sent:
                     session['password_reset_email'] = user.email
