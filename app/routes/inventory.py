@@ -7,6 +7,31 @@ from app import db
 inventory_bp = Blueprint('inventory', __name__, url_prefix='/inventory')
 
 
+def materialize_item_excess(item):
+    target_quantity = max(item.target_qty, 0)
+    excess_quantity = max(item.current_qty - target_quantity, 0)
+    if excess_quantity <= 0:
+        return 0
+
+    existing_stock = AvailableStock.query.filter_by(
+        name=item.name,
+        unit=item.unit,
+        expiration_date=item.expiration_date,
+    ).first()
+    if existing_stock:
+        existing_stock.quantity += excess_quantity
+    else:
+        db.session.add(AvailableStock(
+            name=item.name,
+            quantity=excess_quantity,
+            unit=item.unit,
+            expiration_date=item.expiration_date,
+        ))
+
+    item.current_qty = target_quantity
+    return excess_quantity
+
+
 @inventory_bp.before_request
 def require_login():
     if 'user_id' not in session:
@@ -29,6 +54,14 @@ def index():
     allocatable_items = []
 
     all_procs = Procurement.query.all()
+    excess_materialized = False
+    for procurement in all_procs:
+        for item in procurement.items:
+            if materialize_item_excess(item) > 0:
+                excess_materialized = True
+    if excess_materialized:
+        db.session.commit()
+
     for p in all_procs:
         if p.status == 'Awarded':
             total_awarded += 1
@@ -221,9 +254,10 @@ def remove_surplus(item_id):
         flash(f"'{item.name}' no longer has excess stock to remove.", "warning")
         return redirect(url_for('inventory.index'))
 
-    item.current_qty = target_quantity
+    excess_quantity = max(item.current_qty - target_quantity, 0)
+    materialize_item_excess(item)
     db.session.commit()
-    flash(f"Excess stock for '{item.name}' removed; procurement quantity was preserved.", "info")
+    flash(f"Excess stock of {excess_quantity} {item.unit or 'unit'} moved to Available/Excess Stock.", "info")
     return redirect(url_for('inventory.index'))
 
 
@@ -311,8 +345,22 @@ def update_surplus(item_id):
         flash(f"'{item.name}' no longer has excess stock to update.", "warning")
         return redirect(url_for('inventory.index'))
 
-    item.current_qty = target_quantity + surplus_quantity
+    item.current_qty = target_quantity
     item.expiration_date = expiration_date
+    existing_stock = AvailableStock.query.filter_by(
+        name=item.name,
+        unit=item.unit,
+        expiration_date=expiration_date,
+    ).first()
+    if existing_stock:
+        existing_stock.quantity += surplus_quantity
+    else:
+        db.session.add(AvailableStock(
+            name=item.name,
+            quantity=surplus_quantity,
+            unit=item.unit,
+            expiration_date=expiration_date,
+        ))
     db.session.commit()
     flash(f"Excess stock for '{item.name}' updated.", "success")
     return redirect(url_for('inventory.index'))
@@ -525,22 +573,7 @@ def delete_procurement(procurement_id):
 
     try:
         for item in list(procurement.items):
-            excess_quantity = max(item.current_qty - item.target_qty, 0)
-            if excess_quantity > 0:
-                existing_stock = AvailableStock.query.filter_by(
-                    name=item.name,
-                    unit=item.unit,
-                    expiration_date=item.expiration_date,
-                ).first()
-                if existing_stock:
-                    existing_stock.quantity += excess_quantity
-                else:
-                    db.session.add(AvailableStock(
-                        name=item.name,
-                        quantity=excess_quantity,
-                        unit=item.unit,
-                        expiration_date=item.expiration_date,
-                    ))
+            materialize_item_excess(item)
             db.session.delete(item)
         db.session.delete(procurement)
         db.session.commit()
