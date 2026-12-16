@@ -160,6 +160,20 @@ select, textarea {
   padding: 12px;
   background: linear-gradient(135deg, #0c2e22, #064e3b);
 }
+.auth-logo-link {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.auth-logo-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+.auth-logo-link:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.75);
+  outline-offset: 3px;
+}
 .auth-header-logo {
   width: 58px;
   height: 58px;

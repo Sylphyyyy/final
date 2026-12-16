@@ -10,7 +10,11 @@
 <body>
   <main class="auth-page">
     <section class="auth-card" aria-label="Verify reset code">
-      <header class="auth-card-header"><img class="auth-header-logo" alt="ARVEE AYSCEE Enterprises logo" src="{{ url_for('static', filename='Logo.png') }}"></header>
+      <header class="auth-card-header">
+        <a href="{{ url_for('auth.login') }}" class="auth-logo-link" aria-label="Return to login">
+          <img class="auth-header-logo" alt="ARVEE AYSCEE Enterprises logo" src="{{ url_for('static', filename='Logo.png') }}">
+        </a>
+      </header>
       <div class="auth-card-body">
         <h1>Enter verification code</h1>
         <p class="auth-subtitle">A 6-digit code was sent to {{ email }}</p>
