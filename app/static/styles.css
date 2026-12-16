@@ -287,7 +287,8 @@ select, textarea {
   .app-main { margin-left: 0; padding-bottom: 96px; }
   .app-topbar { height: 64px; padding-inline: 16px; }
   .topbar-title { font-size: 11px; }
-  .app-content { padding: 18px 14px 32px; }
+  html, body, .app-shell, .app-main, .app-content { width: 100%; max-width: 100%; }
+  .app-content { margin: 0; padding: 12px 0 32px; }
   .user-chip { width: 38px; height: 38px; padding: 3px; border: 0; }
   .user-chip > span:last-child { display: none; }
   .auth-form-side { padding: 18px; }
@@ -296,6 +297,45 @@ select, textarea {
   .auth-card-header { height: 82px; }
   .auth-header-logo { width: 58px; height: 58px; }
   .auth-card-body { padding: 20px 24px 18px; }
+
+  .util-toolbar {
+    width: 100%;
+    height: auto;
+    min-height: 64px;
+    padding: 10px 12px;
+  }
+  .util-left { min-width: 0; }
+  .util-label { max-width: 150px; line-height: 1.25; }
+  .util-right { gap: 6px; }
+  .util-search { display: none; }
+  .util-bell { display: none; }
+  .util-profile {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    justify-content: center;
+    padding: 0;
+  }
+  .util-profile > span:not(.util-avatar) { display: none; }
+
+  .app-content > .grid,
+  .app-content > section,
+  .app-content > .flex,
+  .app-content > div:not(.fixed) {
+    width: 100%;
+  }
+  .kpi-card { min-height: 132px; margin-inline: 12px; }
+  .kpi-card + .kpi-card { margin-top: 0; }
+  .stock-section-header { margin: 0; }
+  .stock-table { min-width: 100%; width: 100%; table-layout: fixed; }
+  .stock-table thead { display: none; }
+  .stock-table tbody,
+  .stock-table tbody tr,
+  .stock-table tbody td { display: block; width: 100%; }
+  .stock-table tbody tr { border-bottom: 1px solid #e2e8f0; }
+  .stock-table tbody td { text-align: left !important; padding: 10px 14px !important; }
+  .stock-table thead th,
+  .stock-table td { padding-inline: 12px !important; }
 }
 
 /* ===== 2026 Enterprise UI — Procurement Dashboard Refactor ===== */
