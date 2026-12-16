@@ -27,116 +27,95 @@ def require_login():
 
 def fetch_philgeps_aspnet_handshake(keyword=""):
     results = []
+    keyword = keyword.strip()
     if not keyword:
         return results
 
     session_http = requests.Session()
     session_http.headers.update(HEADERS)
-
-    direct_search_url = f"https://notices.philgeps.gov.ph/GEPSNONPILOT/Tender/SplashOpportunitiesSearchUI.aspx?menuIndex=3&searchStr={urllib.parse.quote_plus(keyword)}"
+    direct_search_url = "https://notices.philgeps.gov.ph/GEPSNONPILOT/Tender/SplashOpportunitiesSearchUI.aspx?menuIndex=3"
 
     try:
-        init_resp = session_http.get(BASE_URL, timeout=12, verify=False)
+        init_resp = session_http.get(direct_search_url, timeout=20, verify=False)
+        if init_resp.status_code != 200:
+            return results
 
-        if init_resp.status_code == 200:
-            soup_init = BeautifulSoup(init_resp.text, 'html.parser')
+        soup_init = BeautifulSoup(init_resp.text, 'html.parser')
+        form = soup_init.find('form', id='OpportunitiesSearchUI') or soup_init.find('form', attrs={'name': 'OpportunitiesSearchUI'})
+        if not form:
+            return results
 
-            viewstate_elem = soup_init.find('input', id='__VIEWSTATE') or soup_init.find('input', attrs={'name': '__VIEWSTATE'})
-            viewstate_gen_elem = soup_init.find('input', id='__VIEWSTATEGENERATOR') or soup_init.find('input', attrs={'name': '__VIEWSTATEGENERATOR'})
-            event_val_elem = soup_init.find('input', id='__EVENTVALIDATION') or soup_init.find('input', attrs={'name': '__EVENTVALIDATION'})
+        payload = {}
+        for field in form.find_all(['input', 'select']):
+            name = field.get('name')
+            if not name:
+                continue
+            payload[name] = field.get('value', '')
 
-            viewstate = viewstate_elem['value'] if viewstate_elem and 'value' in viewstate_elem.attrs else ''
-            viewstate_gen = viewstate_gen_elem['value'] if viewstate_gen_elem and 'value' in viewstate_gen_elem.attrs else ''
-            event_val = event_val_elem['value'] if event_val_elem and 'value' in event_val_elem.attrs else ''
+        payload['txtKeyword'] = keyword
+        payload['btnSearch'] = 'Search'
+        payload['txtHidden'] = 'False'
 
-            search_input_name = 'txtSearch'
-            for inp in soup_init.find_all('input'):
-                inp_name = inp.get('name', '')
-                if 'search' in inp_name.lower() or 'txt' in inp_name.lower():
-                    search_input_name = inp_name
+        search_resp = session_http.post(direct_search_url, data=payload, timeout=20, verify=False)
+        if search_resp.status_code != 200:
+            return results
+
+        soup_results = BeautifulSoup(search_resp.text, 'html.parser')
+        if soup_results.find(id='lblNoRecords'):
+            return results
+
+        result_table = soup_results.find('table', id='dgSearchResult')
+        rows = result_table.find_all('tr', class_=lambda value: value and any(cls in value for cls in ('GridItem', 'GridAltItem'))) if result_table else []
+
+        for row in rows:
+            cols = row.find_all('td')
+            if not cols:
+                continue
+
+            link_tag = row.find('a', href=True)
+            col_texts = [col.get_text(' ', strip=True) for col in cols]
+
+            raw_title = link_tag.get_text(' ', strip=True) if link_tag else ' '.join(col_texts)
+            if not raw_title:
+                continue
+
+            href = link_tag.get('href', '') if link_tag else ''
+            if href.startswith('http'):
+                direct_link = href
+            elif href and not href.startswith('javascript:'):
+                direct_link = f"https://notices.philgeps.gov.ph/GEPSNONPILOT/Tender/{href.lstrip('/')}"
+            else:
+                direct_link = direct_search_url
+
+            procuring_entity = 'N/A'
+            entity_pattern = r'(PROVINCE OF|CITY OF|MUNICIPALITY OF|DEPARTMENT OF|BUREAU OF|OFFICE OF|UNIVERSITY|COLLEGE|HOSPITAL|DISTRICT)'
+            for text in col_texts:
+                match = re.search(r'(PROVINCE OF [A-Za-z0-9\s]+|CITY OF [A-Za-z0-9\s]+|MUNICIPALITY OF [A-Za-z0-9\s]+)', text, re.IGNORECASE)
+                if match:
+                    procuring_entity = match.group(1).strip()
+                    break
+                if re.search(entity_pattern, text, re.IGNORECASE):
+                    procuring_entity = text
                     break
 
-            search_resp = session_http.get(direct_search_url, timeout=12, verify=False)
+            dates = []
+            for text in col_texts:
+                dates.extend(re.findall(r'\b\d{1,2}/\d{1,2}/\d{4}(?:\s+\d{1,2}:\d{2}(?:\s*[AP]M)?)?\b', text, re.IGNORECASE))
 
-            if "GridItem" not in search_resp.text and "dgItem" not in search_resp.text and viewstate:
-                post_payload = {
-                    '__VIEWSTATE': viewstate,
-                    '__VIEWSTATEGENERATOR': viewstate_gen,
-                    '__EVENTVALIDATION': event_val,
-                    search_input_name: keyword,
-                    'btnSearch': 'Search'
-                }
-                search_resp = session_http.post(BASE_URL, data=post_payload, timeout=12, verify=False)
+            pre_bid_date = dates[-1] if dates else 'N/A'
+            clean_title = re.sub(r'^\d{1,2}/\d{1,2}/\d{4}(?:\s+\d{1,2}:\d{2}(?:\s*[AP]M)?)?', '', raw_title).strip()
+            clean_title = re.sub(r'\s*,\s*(PROVINCE|CITY|MUNICIPALITY) OF.*$', '', clean_title, flags=re.IGNORECASE).strip()
 
-            if search_resp.status_code == 200:
-                soup_results = BeautifulSoup(search_resp.text, 'html.parser')
+            if clean_title:
+                results.append({
+                    'procuring_entity': procuring_entity,
+                    'title': clean_title,
+                    'pre_bid_date': pre_bid_date,
+                    'url': direct_link,
+                })
 
-                rows = soup_results.find_all('tr', class_=['GridItem', 'GridAltItem', 'dgItem', 'dgAltItem'])
-
-                for row in rows:
-                    cols = row.find_all('td')
-                    if len(cols) < 2:
-                        continue
-
-                    link_tag = row.find('a', href=True)
-                    if not link_tag:
-                        continue
-
-                    raw_title = link_tag.get_text(strip=True)
-                    href = link_tag['href']
-
-                    if href.startswith("http"):
-                        direct_link = href
-                    elif href.startswith("javascript:"):
-                        direct_link = direct_search_url
-                    else:
-                        direct_link = f"https://notices.philgeps.gov.ph/GEPSNONPILOT/Tender/{href.lstrip('/')}"
-
-                    procuring_entity = "N/A"
-                    for col in cols:
-                        for lk in col.find_all('a'):
-                            lk_text = lk.get_text(strip=True)
-                            if re.search(r'(PROVINCE OF|CITY OF|MUNICIPALITY OF|DEPARTMENT OF|BUREAU OF|OFFICE OF|UNIVERSITY|COLLEGE|HOSPITAL|DISTRICT)', lk_text, re.IGNORECASE):
-                                if lk != link_tag:
-                                    procuring_entity = lk_text
-                                    break
-                        if procuring_entity != "N/A":
-                            break
-
-                    if procuring_entity == "N/A":
-                        for col in cols:
-                            col_text = col.get_text(strip=True)
-                            match = re.search(r'(PROVINCE OF [A-Za-z\s]+|CITY OF [A-Za-z\s]+|MUNICIPALITY OF [A-Za-z\s]+)', col_text, re.IGNORECASE)
-                            if match:
-                                procuring_entity = match.group(1).strip()
-                                break
-
-                    clean_title = re.sub(r'^\d{2}/\d{2}/\d{4}(\s+\d{2}:\d{2}\s+(AM|PM))?', '', raw_title).strip()
-                    clean_title = re.sub(r'\s*,\s*PROVINCE OF.*$', '', clean_title, flags=re.IGNORECASE)
-                    clean_title = re.sub(r'\s*,\s*CITY OF.*$', '', clean_title, flags=re.IGNORECASE)
-
-                    pre_bid_date = "N/A"
-                    date_matches = []
-                    for col in cols:
-                        text = col.get_text(strip=True)
-                        found = re.findall(r'\b\d{2}/\d{2}/\d{4}(?:\s+\d{1,2}:\d{2}(?:\s*[AP]M)?)?\b', text, re.IGNORECASE)
-                        date_matches.extend(found)
-
-                    if len(date_matches) >= 2:
-                        pre_bid_date = date_matches[1]
-                    elif len(date_matches) == 1:
-                        pre_bid_date = date_matches[0]
-
-                    if clean_title:
-                        results.append({
-                            'procuring_entity': procuring_entity,
-                            'title': clean_title,
-                            'pre_bid_date': pre_bid_date,
-                            'url': direct_link
-                        })
-
-    except Exception as e:
-        print(f"[ERROR] ASP.NET Handshake failed: {e}")
+    except Exception as exc:
+        print(f"[ERROR] PhilGEPS search failed: {exc}")
 
     return results
 
