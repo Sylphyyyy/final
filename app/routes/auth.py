@@ -16,27 +16,25 @@ RESET_TOKEN_TTL_SECONDS = 3600
 RESET_REQUEST_COOLDOWN_SECONDS = 60
 
 
-def _send_password_reset_email(recipient, reset_url):
+def _send_password_reset_email(recipient, verification_code):
     config = current_app.config
     if not config['MAIL_SERVER'] or not config['MAIL_DEFAULT_SENDER']:
         current_app.logger.warning(
-            'SMTP is not configured; password reset link not emailed to %s. '
-            'Reset link: %s',
-            recipient, reset_url,
+            'SMTP is not configured; verification code not emailed to %s.',
+            recipient,
         )
         return False
     if bool(config['MAIL_USERNAME']) != bool(config['MAIL_PASSWORD']):
         raise RuntimeError('MAIL_USERNAME and MAIL_PASSWORD must both be configured or both omitted.')
 
     message = EmailMessage()
-    message['Subject'] = 'Reset your Inventory Procurement System password'
+    message['Subject'] = 'Your ARVEE • AYSCEE password reset code'
     message['From'] = config['MAIL_DEFAULT_SENDER']
     message['To'] = recipient
     message.set_content(
-        'A password reset was requested for your account. '
-        'Use the link below within one hour to choose a new password:\n\n'
-        f'{reset_url}\n\n'
-        'If you did not request this, you can ignore this email.'
+        'A password reset was requested for your account.\n\n'
+        f'Your verification code is: {verification_code}\n\n'
+        'This code expires in one hour. If you did not request this, ignore this email.'
     )
 
     if config['MAIL_PORT'] == 465:
@@ -84,23 +82,22 @@ def forgot_password():
                 else 0
             )
             if now - last_requested_at >= RESET_REQUEST_COOLDOWN_SECONDS:
-                token = secrets.token_urlsafe(32)
-                user.reset_token_hash = hashlib.sha256(token.encode('utf-8')).hexdigest()
+                verification_code = f'{secrets.randbelow(1000000):06d}'
+                user.reset_token_hash = hashlib.sha256(verification_code.encode('utf-8')).hexdigest()
                 user.reset_token_expires_at = now + RESET_TOKEN_TTL_SECONDS
                 db.session.commit()
 
-                reset_path = url_for('auth.reset_password', token=token)
-                reset_url = request.url_root.rstrip('/') + reset_path
                 try:
-                    sent = _send_password_reset_email(user.email, reset_url)
+                    sent = _send_password_reset_email(user.email, verification_code)
                 except (OSError, smtplib.SMTPException, RuntimeError):
-                    current_app.logger.exception('Unable to send password reset email.')
+                    current_app.logger.exception('Unable to send password reset code.')
                     sent = False
                 if sent:
-                    flash('If an account uses that email, a password reset link has been sent.', 'success')
-                    return redirect(url_for('auth.login'))
-                flash('Reset link (copy and open it):', 'warning')
-                return render_template('auth/forgot_password.html', reset_url=reset_url)
+                    session['password_reset_email'] = user.email
+                    flash('A 6-digit verification code was sent to your email.', 'success')
+                    return redirect(url_for('auth.verify_reset_code'))
+                flash('We could not send the verification email. Please try again later.', 'danger')
+                return render_template('auth/forgot_password.html')
 
         flash('If an account uses that email, a password reset link has been sent.', 'success')
         return redirect(url_for('auth.login'))
@@ -108,9 +105,32 @@ def forgot_password():
     return render_template('auth/forgot_password.html')
 
 
+@auth_bp.route('/verify-reset-code', methods=['GET', 'POST'])
+def verify_reset_code():
+    email = session.get('password_reset_email')
+    if not email:
+        return redirect(url_for('auth.forgot_password'))
+
+    if request.method == 'POST':
+        code = ''.join(filter(str.isdigit, request.form.get('code', '')))
+        code_hash = hashlib.sha256(code.encode('utf-8')).hexdigest()
+        now = int(time.time())
+        user = User.query.filter_by(reset_token_hash=code_hash).filter(db.func.lower(User.email) == email.lower()).first()
+        if user and user.reset_token_expires_at and user.reset_token_expires_at > now:
+            session['password_reset_verified'] = code_hash
+            session.pop('password_reset_email', None)
+            return redirect(url_for('auth.reset_password'))
+        flash('The verification code is invalid or has expired.', 'danger')
+
+    return render_template('auth/verify_reset_code.html', email=email)
+
+
+@auth_bp.route('/reset-password', methods=['GET', 'POST'])
 @auth_bp.route('/reset-password/<token>', methods=['GET', 'POST'])
-def reset_password(token):
-    token_hash = hashlib.sha256(token.encode('utf-8')).hexdigest()
+def reset_password(token=None):
+    token_hash = session.get('password_reset_verified')
+    if token:
+        token_hash = hashlib.sha256(token.encode('utf-8')).hexdigest()
     now = int(time.time())
     user = User.query.filter_by(reset_token_hash=token_hash).first()
     if not user or not user.reset_token_expires_at or user.reset_token_expires_at <= now:
@@ -144,6 +164,8 @@ def reset_password(token):
                 flash('That password reset link is invalid or has expired. Request a new one.', 'danger')
                 return redirect(url_for('auth.forgot_password'))
             db.session.commit()
+            session.pop('password_reset_verified', None)
+            session.pop('password_reset_email', None)
             flash('Your password has been changed. You can now log in.', 'success')
             return redirect(url_for('auth.login'))
 

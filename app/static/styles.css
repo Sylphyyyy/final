@@ -189,7 +189,10 @@ select, textarea {
 }
 .auth-card input::placeholder { color: #aab2bd; }
 .auth-card input[type="text"]:focus,
-.auth-card input[type="password"]:focus { border-color: #006130 !important; outline: 2px solid rgba(0,97,48,.12) !important; }
+.auth-card input[type="password"]:focus,
+.auth-card input[type="email"]:focus { border-color: #006130 !important; outline: 2px solid rgba(0,97,48,.12) !important; }
+.auth-card input[type="email"] { width: 100%; height: 38px; }
+.auth-code-input { letter-spacing: 0.55em; text-align: center; font-size: 18px !important; font-weight: 700; }
 .password-wrap { position: relative; display: flex; align-items: center; }
 .password-wrap input { padding-right: 38px !important; }
 .password-toggle {
