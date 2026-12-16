@@ -525,6 +525,22 @@ def delete_procurement(procurement_id):
 
     try:
         for item in list(procurement.items):
+            excess_quantity = max(item.current_qty - item.target_qty, 0)
+            if excess_quantity > 0:
+                existing_stock = AvailableStock.query.filter_by(
+                    name=item.name,
+                    unit=item.unit,
+                    expiration_date=item.expiration_date,
+                ).first()
+                if existing_stock:
+                    existing_stock.quantity += excess_quantity
+                else:
+                    db.session.add(AvailableStock(
+                        name=item.name,
+                        quantity=excess_quantity,
+                        unit=item.unit,
+                        expiration_date=item.expiration_date,
+                    ))
             db.session.delete(item)
         db.session.delete(procurement)
         db.session.commit()
