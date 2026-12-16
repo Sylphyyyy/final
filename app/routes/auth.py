@@ -189,7 +189,7 @@ def reset_password(token=None):
     return render_template('auth/reset_password.html')
 
 
-@auth_bp.route('/logout')
+@auth_bp.route('/logout', methods=['GET', 'POST'])
 def logout():
     session.clear()
     flash('You have been logged out.', 'info')
