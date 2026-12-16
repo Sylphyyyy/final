@@ -333,7 +333,17 @@ select, textarea {
   .stock-table tbody tr,
   .stock-table tbody td { display: block; width: 100%; }
   .stock-table tbody tr { border-bottom: 1px solid #e2e8f0; }
-  .stock-table tbody td { text-align: left !important; padding: 10px 14px !important; }
+  .stock-table tbody td { text-align: left !important; padding: 8px 16px !important; }
+  .stock-table tbody td:first-child { padding-top: 14px !important; }
+  .stock-table tbody td:last-child { padding-bottom: 14px !important; }
+  .stock-table tbody td:nth-child(2) { display: flex; align-items: center; min-height: 44px; }
+  .stock-actions-cell { align-items: stretch; }
+  .stock-actions-cell .view-mode { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  .stock-actions-cell .view-mode form { display: inline-flex; }
+  .stock-allocate-row { width: 100%; display: grid !important; grid-template-columns: minmax(0, 1fr) 52px 96px; gap: 6px; }
+  .stock-allocate-select { width: 100%; min-width: 0; }
+  .stock-allocate-qty { width: 52px; }
+  .stock-allocate-btn { width: 96px; justify-content: center; padding-inline: 8px; }
   .stock-table thead th,
   .stock-table td { padding-inline: 12px !important; }
 }
